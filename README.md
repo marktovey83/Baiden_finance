@@ -1,13 +1,16 @@
 # Baiden Finance
 
-A simple fortnightly money planner. Open `index.html` in any browser. There's nothing to install and no login.
+A simple weekly money check-in. Every Sunday, enter what came in and what went out, and the app keeps a running total.
 
-1. **Pay**: pick the pay date and enter pay before tax and tax paid to get take-home pay. Press *Save this pay* to add it to your pay history.
-2. **Split**: take-home split 60% expenses, 20% spending, 20% savings, with account name, BSB and account number for each.
-3. **Bills / Direct Debits**: add bills as a direct debit or with a due date, set how often, and mark them paid. Recurring bills roll on to their next date.
-4. **Savings**: deposits, withdrawals, add this fortnight's 20% in one click, and a savings goal.
-5. **Debts**: credit cards, loans, Afterpay and so on, with amount owing and repayments (kept separate from the 60% expenses), progress and bills still to pay before next pay day.
-6. **Totals**: a running total of every saved pay (plus this financial year), where you stand overall (savings minus debts and bills due), a fortnightly breakdown, fortnight/month/year totals, and savings and debt progress so far.
+**Accounts**
+- **Bankwest**: direct debits
+- **Macquarie**: mortgage
+- **ING**: food and groceries
+- **Westpac**: credit card
 
-Opened from the shared Claude page, figures are stored on that page, so everyone it is shared with sees the same numbers live. Opened as a plain file, figures are saved in that browser only.
+**Tabs**
+1. **This Sunday**: the week (Monday to Sunday) with your wage, other money in, and what went out of each account. Pay and regular payments due that week are filled in for you, so usually you only type the ING and Westpac amounts. Press *Save this Sunday*.
+2. **History**: every saved week with its result and the running total, plus where the money went (last 4 weeks or all time). Tap a week to change or delete it.
+3. **Regular payments**: your take-home pay and how often it lands, plus the mortgage, direct debits and other regular payments, with the account each comes out of.
 
+Opened from the shared Claude page, figures are stored on that page, so everyone it's shared with sees the same numbers. Opened as a plain file (`index.html`), figures are saved in that browser only.
