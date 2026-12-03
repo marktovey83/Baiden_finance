@@ -1,0 +1,692 @@
+<title>Baiden Weekly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column, a running-total band on top, three tabs, one big form per Sunday. */
+:root {
+  --bg: #eef2f0;
+  --surface: #ffffff;
+  --sunk: #f6f8f7;
+  --ink: #17211d;
+  --muted: #5a6863;
+  --line: #d8e0dc;
+  --accent: #1f6a50;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcece5;
+  --pos: #1d7349;
+  --neg: #b23f2b;
+  --focus: #2f8f6c;
+  --a-bankwest: #b8801f;
+  --a-macquarie: #3a5b8f;
+  --a-ing: #cf5f22;
+  --a-westpac: #a3304a;
+  --a-other: #6b7a74;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1412; --surface: #161e1b; --sunk: #121916; --ink: #e6eeea; --muted: #9aa9a3; --line: #28332f;
+    --accent: #5fc79e; --accent-ink: #08170f; --accent-soft: #1b3229; --pos: #62cf9c; --neg: #f08b74; --focus: #7bd8b2;
+    --a-bankwest: #e0aa4c; --a-macquarie: #7d9fd6; --a-ing: #f08c52; --a-westpac: #e0708a; --a-other: #9aa9a3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1412; --surface: #161e1b; --sunk: #121916; --ink: #e6eeea; --muted: #9aa9a3; --line: #28332f;
+  --accent: #5fc79e; --accent-ink: #08170f; --accent-soft: #1b3229; --pos: #62cf9c; --neg: #f08b74; --focus: #7bd8b2;
+  --a-bankwest: #e0aa4c; --a-macquarie: #7d9fd6; --a-ing: #f08c52; --a-westpac: #e0708a; --a-other: #9aa9a3;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 64px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.pos { color: var(--pos); } .neg { color: var(--neg); }
+
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+header.top h1 { font-size: 1.35rem; }
+.sync { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync[data-kind="ok"]::before { background: var(--pos); }
+.sync[data-kind="err"]::before { background: var(--neg); }
+
+/* Running total band */
+.total { background: var(--accent); color: var(--accent-ink); border-radius: 20px; padding: 20px 22px; display: grid; gap: 14px; }
+.total .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; font-weight: 600; }
+.total .big { font-family: var(--display); font-size: clamp(2.3rem, 9vw, 3.2rem); line-height: 1; font-weight: 700; }
+.total .since { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+.total .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border-top: 1px solid color-mix(in srgb, var(--accent-ink) 25%, transparent); padding-top: 12px; }
+.total .row b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.total .row span { font-size: 0.76rem; opacity: 0.85; }
+
+/* Tabs */
+nav.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; background: var(--surface); padding: 6px; border-radius: var(--r); border: 1px solid var(--line); }
+.tab { border: 0; background: transparent; padding: 11px 6px; border-radius: 10px; font-weight: 600; cursor: pointer; color: var(--muted); font-size: 0.95rem; }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
+.tab:hover { color: var(--ink); }
+
+section.panel { display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font-size: 1.1rem; }
+.eyebrow { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+/* Week picker */
+.week { display: flex; align-items: center; gap: 8px; }
+.week .mid { flex: 1; min-width: 0; text-align: center; }
+.week .mid h2 { font-size: 1.25rem; }
+.week .mid .sub { font-size: 0.85rem; color: var(--muted); }
+.iconbtn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--sunk); cursor: pointer; font-size: 1.3rem; line-height: 1; flex: none; }
+.iconbtn:disabled { opacity: 0.35; cursor: default; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--ink); }
+.pill.new { background: var(--sunk); border: 1px solid var(--line); color: var(--muted); }
+.pickdate { font-size: 0.85rem; color: var(--muted); display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.pickdate input { padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); }
+
+/* Money rows */
+.rows { display: flex; flex-direction: column; }
+.mrow { display: grid; grid-template-columns: 1fr 150px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.mrow:first-child { border-top: 0; padding-top: 0; }
+.mrow .who { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.dot { width: 12px; height: 12px; border-radius: 4px; margin-top: 5px; flex: none; }
+.mrow .who b { display: block; font-weight: 600; }
+.mrow .who small { color: var(--muted); font-size: 0.84rem; display: block; }
+.mrow .hint { color: var(--muted); font-size: 0.8rem; display: block; margin-top: 2px; }
+.money { position: relative; }
+.money span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.money input { width: 100%; padding: 12px 12px 12px 26px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); font-size: 1.1rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.money input:focus { border-color: var(--focus); background: var(--surface); }
+textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); resize: vertical; }
+
+.sumline { display: grid; gap: 6px; background: var(--sunk); border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
+.sumline div { display: flex; justify-content: space-between; gap: 10px; }
+.sumline .k { color: var(--muted); }
+.sumline .big { font-family: var(--display); font-size: 1.4rem; font-weight: 700; }
+.sumline hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+
+.btn { border: 0; border-radius: 12px; padding: 15px 18px; font-weight: 700; font-size: 1.05rem; cursor: pointer; background: var(--accent); color: var(--accent-ink); width: 100%; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; font-size: 0.95rem; padding: 11px 14px; width: auto; }
+.btn.danger { background: var(--neg); color: var(--surface); }
+.btn.small { font-size: 0.9rem; padding: 9px 12px; width: auto; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.notice { border: 1px dashed var(--line); border-radius: 12px; padding: 14px 16px; background: var(--sunk); font-size: 0.93rem; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+/* History */
+.hist { display: flex; flex-direction: column; }
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; width: 100%; }
+.hrow:first-child { border-top: 0; }
+.hrow:hover .hdate { color: var(--accent); }
+.hdate { font-weight: 600; }
+.hsub { color: var(--muted); font-size: 0.84rem; }
+.hright { text-align: right; font-variant-numeric: tabular-nums; }
+.hright b { display: block; font-size: 1.05rem; }
+.hright small { color: var(--muted); font-size: 0.8rem; }
+.empty { color: var(--muted); text-align: center; padding: 22px 8px; }
+
+.split { display: flex; flex-direction: column; gap: 10px; }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.srow .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; border: 1px solid var(--line); }
+.srow .bar i { display: block; height: 100%; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; font-size: 0.85rem; cursor: pointer; color: var(--muted); font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+
+/* Regular payments */
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+.field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.reg { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; background: var(--sunk); }
+.reg .full { grid-column: 1 / -1; }
+.reg .field input, .reg .field select { background: var(--surface); }
+.reglist { display: flex; flex-direction: column; gap: 10px; }
+.regfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.linkbtn { border: 0; background: none; color: var(--neg); cursor: pointer; font-weight: 600; font-size: 0.88rem; padding: 6px 0; }
+
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body.ro input, body.ro select, body.ro textarea, body.ro .needs-write { pointer-events: none; opacity: 0.6; }
+
+@media (max-width: 480px) {
+  .mrow { grid-template-columns: 1fr 128px; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .grid3 .field:last-child { grid-column: 1 / -1; }
+  .total .row b { font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Baiden Weekly</h1>
+    <span class="sync" id="sync" data-kind="local">Loading…</span>
+  </header>
+
+  <div class="total" aria-live="polite">
+    <div>
+      <div class="label">Running total</div>
+      <div class="big num" id="tTotal">$0</div>
+      <div class="since" id="tSince">Save your first Sunday update to start the total.</div>
+    </div>
+    <div class="row">
+      <div><b id="tIn">$0</b><span>Money in</span></div>
+      <div><b id="tOut">$0</b><span>Money out</span></div>
+      <div><b id="t4">$0</b><span>Last 4 weeks</span></div>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-sunday" aria-controls="p-sunday" aria-selected="true">This Sunday</button>
+    <button class="tab" role="tab" id="tab-history" aria-controls="p-history" aria-selected="false">History</button>
+    <button class="tab" role="tab" id="tab-regular" aria-controls="p-regular" aria-selected="false">Regular payments</button>
+  </nav>
+
+  <!-- SUNDAY -->
+  <section class="panel" id="p-sunday" role="tabpanel" aria-labelledby="tab-sunday">
+    <div class="card">
+      <div class="week">
+        <button class="iconbtn" id="prevWeek" aria-label="Previous week">‹</button>
+        <div class="mid">
+          <div class="eyebrow">Week ending</div>
+          <h2 id="weekTitle">Sunday</h2>
+          <div class="sub"><span id="weekRange"></span> · <span class="pill" id="weekState">Not saved yet</span></div>
+        </div>
+        <button class="iconbtn" id="nextWeek" aria-label="Next week">›</button>
+      </div>
+      <div class="pickdate"><label for="weekPick">Or pick a date</label><input type="date" id="weekPick"></div>
+    </div>
+
+    <div class="notice" id="setupNotice" hidden>
+      <span>Add your pay, mortgage and direct debits once, and they'll fill in here every Sunday.</span>
+      <button class="btn ghost small needs-write" id="goSetup">Set up regular payments</button>
+    </div>
+
+    <div class="card">
+      <h2>Money in</h2>
+      <div class="rows">
+        <div class="mrow">
+          <div class="who"><i class="dot" style="background: var(--pos)"></i><div><b>Wage</b><small>Take-home pay that landed this week</small><span class="hint" id="hintWage"></span></div></div>
+          <div class="money"><span>$</span><input id="fWage" inputmode="decimal" autocomplete="off" aria-label="Wage this week" placeholder="0"></div>
+        </div>
+        <div class="mrow">
+          <div class="who"><i class="dot" style="background: var(--a-other)"></i><div><b>Other money in</b><small>Refunds, Centrelink, sold something</small></div></div>
+          <div class="money"><span>$</span><input id="fOtherIn" inputmode="decimal" autocomplete="off" aria-label="Other money in" placeholder="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Money out</h2>
+      <div class="rows" id="outRows"></div>
+    </div>
+
+    <div class="card">
+      <div class="field"><label for="fNote">Note (optional)</label><textarea id="fNote" placeholder="e.g. Car rego, birthday present"></textarea></div>
+      <div class="sumline">
+        <div><span class="k">In this week</span><span class="num" id="sIn">$0</span></div>
+        <div><span class="k">Out this week</span><span class="num" id="sOut">$0</span></div>
+        <hr>
+        <div><span class="k">This week</span><span class="num big" id="sNet">$0</span></div>
+        <div><span class="k">Running total after this week</span><span class="num" id="sRun">$0</span></div>
+      </div>
+      <button class="btn needs-write" id="saveWeek">Save this Sunday</button>
+      <div class="btnrow" id="delWrap" hidden>
+        <button class="btn ghost small needs-write" id="delWeek">Delete this week</button>
+        <span id="delConfirm" hidden class="btnrow"><span class="muted">Delete for good?</span><button class="btn danger small" id="delYes">Yes, delete</button><button class="btn ghost small" id="delNo">Keep it</button></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="p-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+    <div class="card">
+      <div class="regfoot"><h2>Where the money went</h2>
+        <div class="seg" role="group" aria-label="Period"><button id="r4" aria-pressed="true">Last 4 weeks</button><button id="rAll" aria-pressed="false">All time</button></div>
+      </div>
+      <div class="split" id="split"></div>
+    </div>
+    <div class="card">
+      <h2>Every Sunday</h2>
+      <p class="muted" style="margin:0;font-size:.88rem">Tap a week to change it.</p>
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+
+  <!-- REGULAR -->
+  <section class="panel" id="p-regular" role="tabpanel" aria-labelledby="tab-regular" hidden>
+    <div class="card">
+      <h2>Pay</h2>
+      <p class="muted" style="margin:0;font-size:.9rem">Fills in the wage on Sundays when a pay day fell in that week.</p>
+      <div class="grid3">
+        <div class="field"><label for="payAmt">Take-home pay</label><div class="money"><span>$</span><input id="payAmt" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="payFreq">Paid every</label><select id="payFreq"><option value="week">Week</option><option value="fortnight">Fortnight</option><option value="month">Month</option></select></div>
+        <div class="field"><label for="payDate">A recent pay day</label><input type="date" id="payDate"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Regular payments</h2>
+      <p class="muted" style="margin:0;font-size:.9rem">Mortgage, direct debits, card repayments. They fill in the right account on the Sunday after they come out. You can still change the number on the day.</p>
+      <div class="reglist" id="regList"></div>
+      <button class="btn ghost needs-write" id="addReg">+ Add a regular payment</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const ACCTS = [
+    { key: "bankwest", name: "Bankwest", what: "Direct debits", color: "var(--a-bankwest)" },
+    { key: "macquarie", name: "Macquarie", what: "Mortgage", color: "var(--a-macquarie)" },
+    { key: "ing", name: "ING", what: "Food and groceries", color: "var(--a-ing)" },
+    { key: "westpac", name: "Westpac", what: "Credit card spending", color: "var(--a-westpac)" },
+  ];
+  const FREQS = [["week", "Week"], ["fortnight", "Fortnight"], ["month", "Month"], ["quarter", "Quarter"], ["year", "Year"]];
+
+  // ---------- dates (all as YYYY-MM-DD, UTC maths) ----------
+  const DAY = 86400000;
+  const toMs = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  const toIso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const addDays = (s, n) => toIso(toMs(s) + n * DAY);
+  const dow = (s) => new Date(toMs(s)).getUTCDay(); // 0 = Sunday
+  const todayIso = () => { const t = new Date(); return toIso(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); };
+  const sundayOnOrAfter = (s) => addDays(s, (7 - dow(s)) % 7);
+  const lastSunday = () => addDays(todayIso(), -dow(todayIso()));
+  const fmtDay = (s, opts) => new Date(toMs(s)).toLocaleDateString("en-AU", { timeZone: "UTC", ...opts });
+  const nice = (s) => fmtDay(s, { day: "numeric", month: "short" });
+  const niceY = (s) => fmtDay(s, { day: "numeric", month: "short", year: "numeric" });
+
+  function addMonths(s, n) {
+    const [y, m, d] = s.split("-").map(Number);
+    const first = Date.UTC(y, m - 1 + n, 1);
+    const fd = new Date(first);
+    const last = new Date(Date.UTC(fd.getUTCFullYear(), fd.getUTCMonth() + 1, 0)).getUTCDate();
+    return toIso(Date.UTC(fd.getUTCFullYear(), fd.getUTCMonth(), Math.min(d, last)));
+  }
+  // How many times something on `freq` from `anchor` falls between start and end (inclusive)
+  function occurrences(anchor, freq, start, end) {
+    if (!anchor) return 0;
+    let n = 0;
+    if (freq === "week" || freq === "fortnight") {
+      const step = freq === "week" ? 7 : 14;
+      const diff = Math.round((toMs(start) - toMs(anchor)) / DAY);
+      let k = Math.ceil(diff / step);
+      for (let d = addDays(anchor, k * step); d <= end; d = addDays(anchor, ++k * step)) if (d >= start) n++;
+      return n;
+    }
+    const step = freq === "quarter" ? 3 : freq === "year" ? 12 : 1;
+    const [ay, am] = anchor.split("-").map(Number), [sy, sm] = start.split("-").map(Number);
+    let k = Math.floor(((sy - ay) * 12 + (sm - am)) / step) - 1;
+    for (let i = 0; i < 4; i++, k++) { const d = addMonths(anchor, k * step); if (d >= start && d <= end) n++; }
+    return n;
+  }
+
+  // ---------- money ----------
+  const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const aud0 = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
+  const money = (n) => aud.format(n || 0);
+  const signed = (n) => (n > 0.004 ? "+" : n < -0.004 ? "−" : "") + aud.format(Math.abs(n || 0));
+  const parse = (v) => { const n = parseFloat(String(v ?? "").replace(/[$,\s]/g, "")); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+  const show = (n) => (n ? String(Math.round(n * 100) / 100) : "");
+  const tone = (el, n) => { el.classList.toggle("pos", n > 0.004); el.classList.toggle("neg", n < -0.004); };
+
+  // ---------- state ----------
+  let settings = { pay: { amount: 0, freq: "fortnight", date: "" }, regulars: [] };
+  let weeks = {}; // id (Sunday) -> entry
+  let current = lastSunday();
+  let dirty = false, readOnly = false, splitAll = false;
+
+  const weekIn = (w) => (w.wage || 0) + (w.otherIn || 0);
+  const weekOut = (w) => ACCTS.reduce((s, a) => s + (w[a.key] || 0), 0);
+  const sorted = () => Object.values(weeks).sort((a, b) => (a.week < b.week ? -1 : 1));
+
+  function expected(sunday) {
+    const start = addDays(sunday, -6);
+    const p = settings.pay;
+    const wageN = occurrences(p.date, p.freq, start, sunday);
+    const out = {}, why = {};
+    ACCTS.forEach((a) => { out[a.key] = 0; why[a.key] = []; });
+    for (const r of settings.regulars) {
+      if (!r.acct || !out.hasOwnProperty(r.acct)) continue;
+      const n = occurrences(r.date, r.freq, start, sunday);
+      if (n && r.amount) { out[r.acct] += n * r.amount; why[r.acct].push(`${r.name || "Payment"} ${money(n * r.amount)}`); }
+    }
+    return { wage: wageN * (p.amount || 0), wageN, out, why };
+  }
+
+  // ---------- storage: shared page store, or this browser ----------
+  const LKEY = "baiden-weekly-v1";
+  let store = null;
+  function setSync(kind, text) { const s = $("sync"); s.dataset.kind = kind; s.textContent = text; }
+
+  const localStore = {
+    kind: "local",
+    read() { try { return JSON.parse(localStorage.getItem(LKEY) || "null") || {}; } catch (e) { return {}; } },
+    write(d) { try { localStorage.setItem(LKEY, JSON.stringify(d)); } catch (e) {} },
+    start() {
+      const d = this.read();
+      if (d.settings) settings = normSettings(d.settings);
+      weeks = d.weeks || {};
+      setSync("local", "Saved on this device only");
+      renderAll(true);
+    },
+    async saveWeek(w) { const d = this.read(); d.weeks = d.weeks || {}; d.weeks[w.week] = w; this.write(d); weeks[w.week] = w; },
+    async deleteWeek(id) { const d = this.read(); if (d.weeks) delete d.weeks[id]; this.write(d); delete weeks[id]; },
+    async saveSettings() { const d = this.read(); d.settings = settings; this.write(d); },
+  };
+
+  function normSettings(s) {
+    s = s || {};
+    return {
+      pay: { amount: +(s.pay && s.pay.amount) || 0, freq: (s.pay && s.pay.freq) || "fortnight", date: (s.pay && s.pay.date) || "" },
+      regulars: Array.isArray(s.regulars) ? s.regulars.map((r) => ({ id: String(r.id || Math.random().toString(36).slice(2)), name: String(r.name || ""), acct: String(r.acct || "bankwest"), amount: +r.amount || 0, freq: String(r.freq || "month"), date: String(r.date || "") })) : [],
+    };
+  }
+  function normWeek(w, id) {
+    const o = { week: String(w.week || id), wage: +w.wage || 0, otherIn: +w.otherIn || 0, note: String(w.note || "") };
+    ACCTS.forEach((a) => (o[a.key] = +w[a.key] || 0));
+    return o;
+  }
+
+  function sharedStore(db) {
+    const sRef = db.doc("settings/main");
+    const wCol = db.collection("weeks");
+    let sTimer = null, sWriting = false, loadedS = false, loadedW = false;
+    const done = () => { if (loadedS && loadedW) { clearTimeout(slow); renderAll(true); if (!readOnly) setSync("ok", "Shared · saved"); } };
+    const slow = setTimeout(() => { if (!(loadedS && loadedW)) setSync("err", "Still reaching your shared figures…"); }, 10000);
+    const fail = (e) => {
+      const c = e && e.code;
+      if (c === "not_granted" || c === "invalid_argument") makeReadOnly();
+      else setSync("err", "Not saved. Check your connection and try again.");
+      throw e;
+    };
+    return {
+      kind: "shared",
+      start() {
+        setSync("saving", "Loading shared figures…");
+        sRef.onSnapshot((snap) => {
+          if (snap.metadata.hasPendingWrites || sTimer || sWriting) return;
+          if (snap.metadata.fromCache && !snap.exists) return;
+          settings = normSettings(snap.exists ? snap.data() : null);
+          if (loadedS) renderAll(false); else { loadedS = true; done(); }
+        }, () => setSync("err", "Can't reach your shared figures. Reload to try again."));
+        wCol.onSnapshot((snap) => {
+          if (snap.metadata.fromCache && snap.empty) return;
+          const next = {};
+          snap.docs.forEach((d) => { if (d.exists) next[d.id] = normWeek(d.data() || {}, d.id); });
+          weeks = next;
+          if (loadedW) renderAll(false); else { loadedW = true; done(); }
+        }, () => setSync("err", "Can't reach your shared figures. Reload to try again."));
+      },
+      async saveWeek(w) { setSync("saving", "Saving…"); weeks[w.week] = w; await wCol.doc(w.week).set(w).catch(fail); setSync("ok", "Shared · saved"); },
+      async deleteWeek(id) { setSync("saving", "Saving…"); delete weeks[id]; await wCol.doc(id).delete().catch(fail); setSync("ok", "Shared · saved"); },
+      saveSettings() {
+        setSync("saving", "Saving…");
+        clearTimeout(sTimer);
+        sTimer = setTimeout(async () => {
+          sTimer = null; sWriting = true;
+          try { await sRef.set(JSON.parse(JSON.stringify(settings))); setSync("ok", "Shared · saved"); }
+          catch (e) { try { fail(e); } catch (_) {} }
+          finally { sWriting = false; }
+        }, 600);
+      },
+    };
+  }
+  function makeReadOnly() { readOnly = true; document.body.classList.add("ro"); setSync("ro", "View only"); }
+
+  // ---------- tabs ----------
+  const TABS = ["sunday", "history", "regular"];
+  function showTab(name) {
+    TABS.forEach((t) => { $("tab-" + t).setAttribute("aria-selected", t === name); $("p-" + t).hidden = t !== name; });
+    try { localStorage.setItem(LKEY + "-tab", name); } catch (e) {}
+  }
+  TABS.forEach((t, i) => {
+    $("tab-" + t).addEventListener("click", () => showTab(t));
+    $("tab-" + t).addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+      showTab(n); $("tab-" + n).focus();
+    });
+  });
+  $("goSetup").addEventListener("click", () => showTab("regular"));
+
+  // ---------- Sunday form ----------
+  const outRows = $("outRows");
+  ACCTS.forEach((a) => {
+    const row = document.createElement("div");
+    row.className = "mrow";
+    row.innerHTML = `<div class="who"><i class="dot"></i><div><b></b><small></small><span class="hint"></span></div></div>
+      <div class="money"><span>$</span><input inputmode="decimal" autocomplete="off" placeholder="0"></div>`;
+    row.querySelector(".dot").style.background = a.color;
+    row.querySelector("b").textContent = a.name;
+    row.querySelector("small").textContent = a.what;
+    row.querySelector(".hint").id = "hint-" + a.key;
+    const inp = row.querySelector("input");
+    inp.id = "f-" + a.key; inp.setAttribute("aria-label", `${a.name} ${a.what} this week`);
+    outRows.appendChild(row);
+  });
+  const formIds = ["fWage", "fOtherIn", "fNote", ...ACCTS.map((a) => "f-" + a.key)];
+  formIds.forEach((id) => $(id).addEventListener("input", () => { dirty = true; updateSums(); }));
+
+  function readForm() {
+    const w = { week: current, wage: parse($("fWage").value), otherIn: parse($("fOtherIn").value), note: $("fNote").value.trim() };
+    ACCTS.forEach((a) => (w[a.key] = parse($("f-" + a.key).value)));
+    return w;
+  }
+
+  function loadForm() {
+    dirty = false;
+    const saved = weeks[current];
+    const exp = expected(current);
+    const start = addDays(current, -6);
+    $("weekTitle").textContent = fmtDay(current, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    $("weekRange").textContent = `${nice(start)} to ${nice(current)}`;
+    $("weekPick").value = current;
+    const st = $("weekState");
+    st.textContent = saved ? "Saved" : "Not saved yet";
+    st.className = "pill" + (saved ? "" : " new");
+    $("nextWeek").disabled = current >= lastSunday();
+    $("saveWeek").textContent = saved ? "Update this Sunday" : "Save this Sunday";
+    $("delWrap").hidden = !saved; $("delConfirm").hidden = true; $("delWeek").hidden = false;
+
+    $("fWage").value = show(saved ? saved.wage : exp.wage);
+    $("fOtherIn").value = show(saved ? saved.otherIn : 0);
+    $("fNote").value = saved ? saved.note : "";
+    ACCTS.forEach((a) => { $("f-" + a.key).value = show(saved ? saved[a.key] : exp.out[a.key]); });
+
+    // hints show what the regular payments expect for this week
+    const p = settings.pay;
+    $("hintWage").textContent = p.amount && p.date ? (exp.wageN ? `Pay day this week: ${money(exp.wage)}` : "No pay day this week") : "";
+    ACCTS.forEach((a) => { $("hint-" + a.key).textContent = exp.why[a.key].length ? "Expected: " + exp.why[a.key].join(", ") : ""; });
+    updateSums();
+  }
+
+  function updateSums() {
+    const w = readForm();
+    const i = weekIn(w), o = weekOut(w), net = i - o;
+    $("sIn").textContent = money(i); $("sOut").textContent = money(o);
+    $("sNet").textContent = signed(net); tone($("sNet"), net);
+    const before = sorted().filter((x) => x.week < current).reduce((s, x) => s + weekIn(x) - weekOut(x), 0);
+    const run = before + net;
+    $("sRun").textContent = signed(run); tone($("sRun"), run);
+  }
+
+  function gotoWeek(s) { current = s > lastSunday() ? lastSunday() : s; loadForm(); }
+  $("prevWeek").addEventListener("click", () => gotoWeek(addDays(current, -7)));
+  $("nextWeek").addEventListener("click", () => gotoWeek(addDays(current, 7)));
+  $("weekPick").addEventListener("change", (e) => { if (e.target.value) gotoWeek(sundayOnOrAfter(e.target.value)); });
+
+  $("saveWeek").addEventListener("click", async () => {
+    if (readOnly || !store) return;
+    const w = readForm();
+    $("saveWeek").disabled = true;
+    try { await store.saveWeek(w); dirty = false; toast(`Saved week ending ${nice(w.week)}`); renderAll(true); }
+    catch (e) { toast("Not saved. Try again."); }
+    finally { $("saveWeek").disabled = false; }
+  });
+  $("delWeek").addEventListener("click", () => { $("delWeek").hidden = true; $("delConfirm").hidden = false; });
+  $("delNo").addEventListener("click", () => { $("delWeek").hidden = false; $("delConfirm").hidden = true; });
+  $("delYes").addEventListener("click", async () => {
+    try { await store.deleteWeek(current); toast("Week deleted"); renderAll(true); } catch (e) { toast("Not deleted. Try again."); }
+  });
+
+  // ---------- totals + history ----------
+  function renderTotals() {
+    const list = sorted();
+    let tin = 0, tout = 0;
+    list.forEach((w) => { tin += weekIn(w); tout += weekOut(w); });
+    const total = tin - tout;
+    $("tTotal").textContent = signed(total);
+    $("tIn").textContent = aud0.format(tin);
+    $("tOut").textContent = aud0.format(tout);
+    const cut = addDays(lastSunday(), -27);
+    const l4 = list.filter((w) => w.week >= cut).reduce((s, w) => s + weekIn(w) - weekOut(w), 0);
+    $("t4").textContent = (l4 > 0.5 ? "+" : l4 < -0.5 ? "−" : "") + aud0.format(Math.abs(l4));
+    $("tSince").textContent = list.length
+      ? `Wage in minus spending out, over ${list.length} Sunday${list.length === 1 ? "" : "s"} since ${niceY(addDays(list[0].week, -6))}`
+      : "Save your first Sunday update to start the total.";
+  }
+
+  function renderHistory() {
+    const list = sorted();
+    const hist = $("hist");
+    hist.textContent = "";
+    if (!list.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "No Sundays saved yet. Your first one will show up here."; hist.appendChild(p); }
+    let run = 0;
+    const withRun = list.map((w) => { run += weekIn(w) - weekOut(w); return { w, run }; }).reverse();
+    withRun.forEach(({ w, run }) => {
+      const b = document.createElement("button");
+      b.className = "hrow"; b.type = "button";
+      const net = weekIn(w) - weekOut(w);
+      b.innerHTML = `<div><div class="hdate"></div><div class="hsub"></div></div><div class="hright"><b></b><small></small></div>`;
+      b.querySelector(".hdate").textContent = "Week ending " + niceY(w.week);
+      b.querySelector(".hsub").textContent = `In ${money(weekIn(w))} · Out ${money(weekOut(w))}` + (w.note ? ` · ${w.note}` : "");
+      const nb = b.querySelector("b"); nb.textContent = signed(net); tone(nb, net);
+      b.querySelector("small").textContent = "Total " + signed(run);
+      b.setAttribute("aria-label", `Edit week ending ${niceY(w.week)}`);
+      b.addEventListener("click", () => { current = w.week; loadForm(); showTab("sunday"); window.scrollTo({ top: 0 }); });
+      hist.appendChild(b);
+    });
+
+    // where the money went
+    const cut = addDays(lastSunday(), -27);
+    const pick = splitAll ? list : list.filter((w) => w.week >= cut);
+    const sums = ACCTS.map((a) => ({ a, v: pick.reduce((s, w) => s + (w[a.key] || 0), 0) }));
+    const tot = sums.reduce((s, x) => s + x.v, 0);
+    const max = Math.max(1, ...sums.map((x) => x.v));
+    const split = $("split"); split.textContent = "";
+    if (!pick.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = splitAll ? "Nothing saved yet." : "No Sundays saved in the last 4 weeks."; split.appendChild(p); return; }
+    sums.forEach(({ a, v }) => {
+      const r = document.createElement("div"); r.className = "srow";
+      r.innerHTML = `<div><b></b> <span class="muted"></span></div><div class="num"></div><div class="bar"><i></i></div>`;
+      r.querySelector("b").textContent = a.name;
+      r.querySelector(".muted").textContent = a.what;
+      r.querySelector(".num").textContent = `${money(v)}  ·  ${tot ? Math.round((v / tot) * 100) : 0}%`;
+      const i = r.querySelector("i"); i.style.width = (v / max) * 100 + "%"; i.style.background = a.color;
+      split.appendChild(r);
+    });
+    const t = document.createElement("div"); t.className = "srow";
+    t.innerHTML = `<div><b>Total out</b> <span class="muted"></span></div><div class="num"><b></b></div>`;
+    t.querySelector(".muted").textContent = `over ${pick.length} week${pick.length === 1 ? "" : "s"}`;
+    t.querySelector(".num b").textContent = money(tot);
+    split.appendChild(t);
+  }
+  $("r4").addEventListener("click", () => { splitAll = false; $("r4").setAttribute("aria-pressed", "true"); $("rAll").setAttribute("aria-pressed", "false"); renderHistory(); });
+  $("rAll").addEventListener("click", () => { splitAll = true; $("rAll").setAttribute("aria-pressed", "true"); $("r4").setAttribute("aria-pressed", "false"); renderHistory(); });
+
+  // ---------- regular payments ----------
+  function regEditing() { return $("p-regular").contains(document.activeElement) && document.activeElement.matches("input,select"); }
+  function renderRegular() {
+    if (regEditing()) return;
+    $("payAmt").value = show(settings.pay.amount);
+    $("payFreq").value = settings.pay.freq;
+    $("payDate").value = settings.pay.date;
+    const list = $("regList"); list.textContent = "";
+    if (!settings.regulars.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "Nothing yet. Add your mortgage first, then each Bankwest direct debit."; list.appendChild(p); }
+    settings.regulars.forEach((r) => {
+      const el = document.createElement("div"); el.className = "reg";
+      const id = r.id;
+      el.innerHTML = `
+        <div class="field full"><label for="rn-${id}">What is it</label><input id="rn-${id}" data-f="name" placeholder="e.g. Home loan, Car insurance"></div>
+        <div class="field"><label for="ra-${id}">Comes out of</label><select id="ra-${id}" data-f="acct">${ACCTS.map((a) => `<option value="${a.key}">${a.name}</option>`).join("")}</select></div>
+        <div class="field"><label for="rm-${id}">Amount</label><div class="money"><span>$</span><input id="rm-${id}" data-f="amount" inputmode="decimal" placeholder="0"></div></div>
+        <div class="field"><label for="rf-${id}">Every</label><select id="rf-${id}" data-f="freq">${FREQS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+        <div class="field"><label for="rd-${id}">A date it came out</label><input type="date" id="rd-${id}" data-f="date"></div>
+        <div class="regfoot full"><span class="muted" style="font-size:.84rem"></span><button class="linkbtn needs-write" type="button">Remove</button></div>`;
+      el.querySelector('[data-f="name"]').value = r.name;
+      el.querySelector('[data-f="acct"]').value = r.acct;
+      el.querySelector('[data-f="amount"]').value = show(r.amount);
+      el.querySelector('[data-f="freq"]').value = r.freq;
+      el.querySelector('[data-f="date"]').value = r.date;
+      const per = el.querySelector(".regfoot .muted");
+      const perWeek = () => { const f = { week: 1, fortnight: 0.5, month: 12 / 52, quarter: 4 / 52, year: 1 / 52 }[r.freq] || 0; per.textContent = r.amount ? `About ${money(r.amount * f)} a week` : ""; };
+      perWeek();
+      el.querySelectorAll("[data-f]").forEach((inp) => inp.addEventListener("input", () => {
+        const f = inp.dataset.f;
+        r[f] = f === "amount" ? parse(inp.value) : inp.value;
+        perWeek(); settingsChanged();
+      }));
+      const rm = el.querySelector(".linkbtn");
+      rm.addEventListener("click", () => {
+        if (rm.dataset.armed) { settings.regulars = settings.regulars.filter((x) => x.id !== id); settingsChanged(); renderRegular(); }
+        else { rm.dataset.armed = "1"; rm.textContent = "Tap again to remove"; setTimeout(() => { rm.textContent = "Remove"; delete rm.dataset.armed; }, 3000); }
+      });
+      list.appendChild(el);
+    });
+  }
+  $("payAmt").addEventListener("input", (e) => { settings.pay.amount = parse(e.target.value); settingsChanged(); });
+  $("payFreq").addEventListener("change", (e) => { settings.pay.freq = e.target.value; settingsChanged(); });
+  $("payDate").addEventListener("change", (e) => { settings.pay.date = e.target.value; settingsChanged(); });
+  $("addReg").addEventListener("click", () => {
+    const hasMortgage = settings.regulars.some((r) => r.acct === "macquarie");
+    settings.regulars.push({ id: Math.random().toString(36).slice(2, 10), name: hasMortgage ? "" : "Home loan", acct: hasMortgage ? "bankwest" : "macquarie", amount: 0, freq: hasMortgage ? "month" : "fortnight", date: "" });
+    settingsChanged(); renderRegular();
+    const inputs = $("regList").querySelectorAll('[data-f="amount"]'); if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  function settingsChanged() {
+    if (readOnly || !store) return;
+    store.saveSettings();
+    $("setupNotice").hidden = hasSetup();
+    if (!dirty && !weeks[current]) loadForm();
+  }
+  const hasSetup = () => !!(settings.pay.amount || settings.regulars.length);
+
+  // ---------- render ----------
+  function renderAll(resetForm) {
+    renderTotals(); renderHistory(); renderRegular();
+    $("setupNotice").hidden = hasSetup();
+    if (resetForm || !dirty) loadForm(); else updateSums();
+  }
+
+  let tt;
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2000); }
+
+  // ---------- boot ----------
+  try { const t = localStorage.getItem(LKEY + "-tab"); if (TABS.includes(t)) showTab(t); } catch (e) {}
+  renderAll(true);
+  (async () => {
+    const hasViewer = !!(window.claude && typeof window.claude.use === "function");
+    let db = null;
+    if (hasViewer) { try { db = await window.claude.use("db"); } catch (e) { db = null; } }
+    if (!db) { store = localStore; store.start(); return; }
+    try { const u = await window.claude.use("user"); if (u && (await u.can("data.write")) === false) makeReadOnly(); } catch (e) {}
+    store = sharedStore(db); store.start();
+  })();
+})();
+</script>
